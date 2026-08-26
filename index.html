@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Mutation Lab</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: #111827;
+    color: white;
+    padding: 15px;
+}
+
+.game {
+    max-width: 1000px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+    font-size: clamp(38px, 8vw, 65px);
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #aab4c5;
+}
+
+.card {
+    background: #1f2937;
+    border: 2px solid #374151;
+    border-radius: 20px;
+    padding: 20px;
+    margin: 15px 0;
+}
+
+.stats {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.stat {
+    background: #273449;
+    padding: 12px 20px;
+    border-radius: 12px;
+    text-align: center;
+    min-width: 130px;
+}
+
+.stat b {
+    display: block;
+    font-size: 22px;
+}
+
+.lab {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 15px;
+    align-items: center;
+}
+
+.slot {
+    min-height: 120px;
+    background: #263449;
+    border: 2px dashed #64748b;
+    border-radius: 18px;
+    padding: 15px;
+    text-align: center;
+    font-size: 18px;
+}
+
+.plus {
+    font-size: 45px;
+    text-align: center;
+}
+
+button {
+    border: none;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    color: white;
+    background: #4f46e5;
+    touch-action: manipulation;
+}
+
+button:active {
+    transform: scale(.97);
+}
+
+.combine-button {
+    display: block;
+    width: min(100%, 400px);
+    margin: 20px auto 5px;
+    font-size: 20px;
+    padding: 18px;
+}
+
+.items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 10px;
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+.item {
+    background: #273449;
+    border: 2px solid #40516b;
+    border-radius: 14px;
+    padding: 12px;
+    text-align: center;
+    cursor: pointer;
+    min-height: 80px;
+}
+
+.item:hover {
+    transform: translateY(-2px);
+}
+
+.item.selected {
+    border-color: #facc15;
+    background: #3b4557;
+}
+
+.item-emoji {
+    font-size: 30px;
+    display: block;
+}
+
+.item-name {
+    font-weight: bold;
+    display: block;
+    margin-top: 5px;
+}
+
+.rarity {
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.result {
+    text-align: center;
+    min-height: 130px;
+}
+
+.result-emoji {
+    font-size: 65px;
+}
+
+#message {
+    text-align: center;
+    min-height: 30px;
+    font-weight: bold;
+    color: #facc15;
+}
+
+.filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.filter {
+    background: #334155;
+    padding: 10px 14px;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    .lab {
+        grid-template-columns: 1fr;
+    }
+
+    .plus {
+        font-size: 30px;
+    }
+
+    body {
+        padding: 8px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+<h1>🧬 MUTATION LAB</h1>
+<p class="subtitle">Combine. Mutate. Discover. Collect them all.</p>
+
+<div class="stats">
+    <div class="stat">🧪 DISCOVERED <b id="discoveredCount">8</b></div>
+    <div class="stat">🏆 TOTAL COMBINES <b id="combineCount">0</b></div>
+    <div class="stat">✨ NEW TODAY <b id="newCount">0</b></div>
+</div>
+
+<div class="card">
+
+<h2>🧪 The Mutation Chamber</h2>
+
+<div class="lab">
+
+    <div class="slot" id="slotA">
+        Select Mutation A
+    </div>
+
+    <div class="plus">+</div>
+
+    <div class="slot" id="slotB">
+        Select Mutation B
+    </div>
+
+</div>
+
+<button class="combine-button" onclick="combine()">
+    🧬 COMBINE!
+</button>
+
+<div id="message"></div>
+
+</div>
+
+
+<div class="card result">
+
+<h2>⚗️ Latest Discovery</h2>
+
+<div id="result">
+    <div class="result-emoji">❓</div>
+    <p>Combine two items to create something new!</p>
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h2>📖 Your Mutation Collection</h2>
+
+<div class="filter-bar">
+    <button class="filter" onclick="setFilter('All')">All</button>
+    <button class="filter" onclick="setFilter('Common')">Common</button>
+    <button class="filter" onclick="setFilter('Rare')">Rare</button>
+    <button class="filter" onclick="setFilter('Epic')">Epic</button>
+    <button class="filter" onclick="setFilter('Legendary')">Legendary</button>
+    <button class="filter" onclick="setFilter('Mythic')">Mythic</button>
+</div>
+
+<div class="items" id="items"></div>
+
+</div>
+
+</div>
+
+
+<script>
+
+/* =====================================
+   BASE MUTATIONS
+===================================== */
+
+const baseItems = [
+    { name: "Cat", emoji: "🐱", type: "Creature" },
+    { name: "Dragon", emoji: "🐉", type: "Creature" },
+    { name: "Wolf", emoji: "🐺", type: "Creature" },
+    { name: "Shark", emoji: "🦈", type: "Creature" },
+
+    { name: "Fire", emoji: "🔥", type: "Element" },
+    { name: "Ice", emoji: "🧊", type: "Element" },
+    { name: "Lightning", emoji: "⚡", type: "Element" },
+    { name: "Shadow", emoji: "🌑", type: "Power" }
+];
+
+
+/* =====================================
+   GAME DATA
+===================================== */
+
+let collection = [];
+let selectedA = null;
+let selectedB = null;
+let combineCount = 0;
+let newCount = 0;
+let currentFilter = "All";
+
+
+/* =====================================
+   LOAD / SAVE
+===================================== */
+
+function loadGame() {
+
+    const saved =
+        localStorage.getItem("mutationLabSave");
+
+    if (saved) {
+
+        const data = JSON.parse(saved);
+
+        collection =
+            data.collection || [];
+
+        combineCount =
+            data.combineCount || 0;
+
+        newCount =
+            data.newCount || 0;
+
+    } else {
+
+        collection =
+            baseItems.map(item => ({
+                ...item,
+                rarity: "Common",
+                id: item.name
+            }));
+
+    }
+
+    updateStats();
+    renderCollection();
+}
+
+
+function saveGame() {
+
+    localStorage.setItem(
+        "mutationLabSave",
+        JSON.stringify({
+            collection,
+            combineCount,
+            newCount
+        })
+    );
+}
+
+
+/* =====================================
+   RARITY
+===================================== */
+
+function getRarity() {
+
+    const roll = Math.random() * 100;
+
+    if (roll < 55) return "Common";
+    if (roll < 80) return "Rare";
+    if (roll < 94) return "Epic";
+    if (roll < 99) return "Legendary";
+
+    return "Mythic";
+}
+
+
+function raritySymbol(rarity) {
+
+    const symbols = {
+        Common: "⚪",
+        Rare: "🔵",
+        Epic: "🟣",
+        Legendary: "🟠",
+        Mythic: "🔴"
+    };
+
+    return symbols[rarity];
+}
+
+
+/* =====================================
+   EMOJI GENERATOR
+===================================== */
+
+function generateEmoji(a, b, rarity) {
+
+    const emojis = [
+        a.emoji,
+        b.emoji,
+        "🧬",
+        "🦠",
+        "👁️",
+        "🪽",
+        "💥",
+        "🌟",
+        "🌀",
+        "☄️"
+    ];
+
+    if (rarity === "Legendary") {
+        return "👑";
+    }
+
+    if (rarity === "Mythic") {
+        return "🌌";
+    }
+
+    return emojis[
+        Math.floor(Math.random() * emojis.length)
+    ];
+}
+
+
+/* =====================================
+   NAME GENERATOR
+===================================== */
+
+function generateName(a, b, rarity) {
+
+    const prefixes = [
+        "Mega",
+        "Ultra",
+        "Neo",
+        "Dark",
+        "Hyper",
+        "Cyber",
+        "Ancient",
+        "Wild",
+        "Super",
+        "Quantum",
+        "Mystic",
+        "Turbo"
+    ];
+
+    const suffixes = [
+        "Beast",
+        "Mutant",
+        "Lord",
+        "Spirit",
+        "Hybrid",
+        "Titan",
+        "Monster",
+        "Walker",
+        "Phantom",
+        "Master",
+        "Guardian"
+    ];
+
+    let name;
+
+    /* Special combinations */
+
+    const pair =
+        [a.name, b.name]
+        .sort()
+        .join("-");
+
+    const specialRecipes = {
+
+        "Cat-Fire": "Fire Cat",
+        "Dragon-Ice": "Ice Dragon",
+        "Lightning-Shark": "Thunder Shark",
+        "Dragon-Shadow": "Shadow Dragon",
+        "Cat-Ice": "Frost Cat",
+        "Fire-Wolf": "Flame Wolf",
+        "Ice-Wolf": "Frost Wolf",
+        "Lightning-Dragon": "Storm Dragon"
+
+    };
+
+    if (specialRecipes[pair]) {
+
+        name =
+            specialRecipes[pair];
+
+    } else {
+
+        const prefix =
+            prefixes[
+                Math.floor(
+                    Math.random() *
+                    prefixes.length
+                )
+            ];
+
+        const suffix =
+            suffixes[
+                Math.floor(
+                    Math.random() *
+                    suffixes.length
+                )
+            ];
+
+        if (rarity === "Mythic") {
+
+            name =
+                "Celestial " +
+                a.name +
+                b.name;
+
+        } else if (rarity === "Legendary") {
+
+            name =
+                "Legendary " +
+                a.name +
+                suffix;
+
+        } else {
+
+            const first =
+                Math.random() < 0.5
+                ? a.name
+                : b.name;
+
+            name =
+                prefix +
+                " " +
+                first +
+                " " +
+                suffix;
+        }
+
+    }
+
+    return name;
+}
+
+
+/* =====================================
+   SELECT ITEM
+===================================== */
+
+function selectItem(item) {
+
+    if (!selectedA) {
+
+        selectedA = item;
+
+        document.getElementById("slotA")
+        .innerHTML =
+        `<div class="item-emoji">${item.emoji}</div>
+         <b>${item.name}</b>`;
+
+        document.getElementById("message")
+        .textContent =
+        "Now select a second mutation.";
+
+    } else if (!selectedB) {
+
+        selectedB = item;
+
+        document.getElementById("slotB")
+        .innerHTML =
+        `<div class="item-emoji">${item.emoji}</div>
+         <b>${item.name}</b>`;
+
+        document.getElementById("message")
+        .textContent =
+        "Ready to mutate! 🧬";
+
+    } else {
+
+        selectedA = item;
+        selectedB = null;
+
+        document.getElementById("slotA")
+        .innerHTML =
+        `<div class="item-emoji">${item.emoji}</div>
+         <b>${item.name}</b>`;
+
+        document.getElementById("slotB")
+        .textContent =
+        "Select Mutation B";
+
+    }
+
+    renderCollection();
+}
+
+
+/* =====================================
+   COMBINE
+===================================== */
+
+function combine() {
+
+    if (!selectedA || !selectedB) {
+
+        document.getElementById("message")
+        .textContent =
+        "⚠️ Select TWO mutations first!";
+
+        return;
+    }
+
+    combineCount++;
+
+    const rarity =
+        getRarity();
+
+    const name =
+        generateName(
+            selectedA,
+            selectedB,
+            rarity
+        );
+
+    /* Create a unique ID based on
+       combination + rarity */
+
+    const combinationID =
+        [selectedA.id, selectedB.id]
+        .sort()
+        .join("_") +
+        "_" +
+        rarity;
+
+    /* Check whether already discovered */
+
+    const alreadyExists =
+        collection.some(
+            item => item.id === combinationID
+        );
+
+    if (alreadyExists) {
+
+        document.getElementById("message")
+        .textContent =
+        "⚠️ You created something you already discovered! Try another combination.";
+
+        selectedA = null;
+        selectedB = null;
+
+        resetSlots();
+        updateStats();
+
+        return;
+    }
+
+    const newItem = {
+
+        name: name,
+
+        emoji:
+            generateEmoji(
+                selectedA,
+                selectedB,
+                rarity
+            ),
+
+        type: "Mutation",
+
+        rarity: rarity,
+
+        id: combinationID
+
+    };
+
+    collection.push(newItem);
+
+    newCount++;
+
+    document.getElementById("result")
+    .innerHTML = `
+        <div class="result-emoji">
+            ${newItem.emoji}
+        </div>
+
+        <h2>
+            ${newItem.name}
+        </h2>
+
+        <p>
+            ${raritySymbol(rarity)}
+            <b>${rarity}</b>
+            Discovery!
+        </p>
+    `;
+
+    document.getElementById("message")
+    .textContent =
+    "🎉 NEW MUTATION DISCOVERED!";
+
+    selectedA = null;
+    selectedB = null;
+
+    resetSlots();
+
+    updateStats();
+    renderCollection();
+    saveGame();
+}
+
+
+/* =====================================
+   RESET SLOTS
+===================================== */
+
+function resetSlots() {
+
+    document.getElementById("slotA")
+    .textContent =
+    "Select Mutation A";
+
+    document.getElementById("slotB")
+    .textContent =
+    "Select Mutation B";
+}
+
+
+/* =====================================
+   RENDER COLLECTION
+===================================== */
+
+function renderCollection() {
+
+    const box =
+        document.getElementById("items");
+
+    box.innerHTML = "";
+
+    const filteredItems =
+        collection.filter(item =>
+            currentFilter === "All" ||
+            item.rarity === currentFilter
+        );
+
+    filteredItems.forEach(item => {
+
+        const div =
+            document.createElement("div");
+
+        div.className = "item";
+
+        if (
+            selectedA === item ||
+            selectedB === item
+        ) {
+            div.classList.add("selected");
+        }
+
+        div.innerHTML = `
+            <span class="item-emoji">
+                ${item.emoji}
+            </span>
+
+            <span class="item-name">
+                ${item.name}
+            </span>
+
+            <span class="rarity">
+                ${raritySymbol(item.rarity)}
+                ${item.rarity}
+            </span>
+        `;
+
+        div.onclick =
+            () => selectItem(item);
+
+        box.appendChild(div);
+
+    });
+
+}
+
+
+/* =====================================
+   FILTER
+===================================== */
+
+function setFilter(filter) {
+
+    currentFilter = filter;
+
+    renderCollection();
+}
+
+
+/* =====================================
+   STATS
+===================================== */
+
+function updateStats() {
+
+    document.getElementById(
+        "discoveredCount"
+    ).textContent =
+    collection.length;
+
+    document.getElementById(
+        "combineCount"
+    ).textContent =
+    combineCount;
+
+    document.getElementById(
+        "newCount"
+    ).textContent =
+    newCount;
+
+}
+
+
+/* =====================================
+   START
+===================================== */
+
+loadGame();
+
+</script>
+
+</body>
+</html>
